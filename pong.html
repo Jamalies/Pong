@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEON PONG - Retro Future</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(45deg, #0a0a0a, #1a0a1a, #0a1a1a);
+            color: #00ffff;
+            font-family: 'Orbitron', monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            animation: backgroundPulse 10s ease-in-out infinite alternate;
+        }
+        
+        @keyframes backgroundPulse {
+            0% { background: linear-gradient(45deg, #0a0a0a, #1a0a1a, #0a1a1a); }
+            100% { background: linear-gradient(45deg, #1a0a1a, #0a1a1a, #0a0a0a); }
+        }
+        
+        #gameContainer {
+            text-align: center;
+            position: relative;
+        }
+        
+        #gameCanvas {
+            border: 2px solid #ff00ff;
+            background: #000011;
+            display: none;
+            box-shadow: 
+                0 0 20px #ff00ff,
+                inset 0 0 20px #00ffff33;
+            border-radius: 10px;
+        }
+        
+        #gameInfo {
+            margin-top: 20px;
+            font-size: 18px;
+        }
+        
+        #score {
+            font-size: 28px;
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px #00ffff;
+            font-weight: 700;
+        }
+        
+        #instructions {
+            font-size: 14px;
+            margin-top: 20px;
+            line-height: 1.5;
+            color: #ffff00;
+            text-shadow: 0 0 5px #ffff0080;
+        }
+        
+        #menuScreen {
+            text-align: center;
+            padding: 40px;
+            border: 2px solid #ff00ff;
+            background: linear-gradient(135deg, #000011, #001122);
+            box-shadow: 0 0 30px #ff00ff;
+            border-radius: 15px;
+            animation: menuGlow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes menuGlow {
+            0% { box-shadow: 0 0 30px #ff00ff; }
+            100% { box-shadow: 0 0 50px #ff00ff, 0 0 70px #ff00ff33; }
+        }
+        
+        #menuScreen h1 {
+            font-size: 56px;
+            margin-bottom: 30px;
+            background: linear-gradient(45deg, #ff00ff, #00ffff, #ffff00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 900;
+            text-shadow: 0 0 20px #ff00ff;
+            animation: titlePulse 1.5s ease-in-out infinite alternate;
+        }
+        
+        @keyframes titlePulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.05); }
+        }
+        
+        .gameMode {
+            margin: 20px 0;
+            font-size: 20px;
+        }
+        
+        .gameMode h2 {
+            color: #00ffff;
+            text-shadow: 0 0 10px #00ffff;
+            margin-bottom: 15px;
+        }
+        
+        button {
+            background: linear-gradient(45deg, #000033, #330033);
+            color: #00ffff;
+            border: 2px solid #00ffff;
+            padding: 15px 30px;
+            font-size: 18px;
+            cursor: pointer;
+            margin: 10px;
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        button:hover {
+            background: linear-gradient(45deg, #00ffff, #ff00ff);
+            color: #000;
+            box-shadow: 0 0 20px #00ffff;
+            transform: translateY(-2px);
+        }
+        
+        button:disabled {
+            background: #333;
+            color: #666;
+            border-color: #666;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+        
+        .selected {
+            background: linear-gradient(45deg, #ff00ff, #00ffff) !important;
+            color: #000 !important;
+            box-shadow: 0 0 25px #ff00ff !important;
+            animation: selectedPulse 1s ease-in-out infinite alternate;
+        }
+        
+        @keyframes selectedPulse {
+            0% { box-shadow: 0 0 25px #ff00ff; }
+            100% { box-shadow: 0 0 35px #ff00ff, 0 0 45px #00ffff; }
+        }
+        
+        #startButton {
+            font-size: 24px;
+            padding: 20px 40px;
+            margin-top: 30px;
+            background: linear-gradient(45deg, #ff0066, #6600ff);
+            border-color: #ff0066;
+            animation: startButtonGlow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes startButtonGlow {
+            0% { box-shadow: 0 0 20px #ff0066; }
+            100% { box-shadow: 0 0 40px #ff0066, 0 0 60px #6600ff; }
+        }
+        
+        #countdown {
+            font-size: 96px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(45deg, #ff00ff, #00ffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 900;
+            text-shadow: 0 0 30px #ff00ff;
+            display: none;
+            animation: countdownPulse 0.8s ease-in-out;
+        }
+        
+        @keyframes countdownPulse {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+        
+        #particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #00ffff;
+            box-shadow: 0 0 6px #00ffff;
+            animation: particleFloat 15s linear infinite;
+        }
+        
+        @keyframes particleFloat {
+            0% { 
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { 
+                transform: translateY(-10px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        #gameStats {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 12px;
+            color: #ffff00;
+            text-shadow: 0 0 5px #ffff00;
+        }
+        
+        #powerUpIndicator {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 14px;
+            color: #ff00ff;
+            text-shadow: 0 0 5px #ff00ff;
+        }
+        
+        .gameOver {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #000011, #110022);
+            padding: 30px;
+            border: 2px solid #ff00ff;
+            text-align: center;
+            font-size: 24px;
+            border-radius: 15px;
+            box-shadow: 0 0 50px #ff00ff;
+        }
+        
+        #speedIndicator {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #00ff00;
+            font-size: 12px;
+            text-shadow: 0 0 5px #00ff00;
+        }
+        
+        .trail {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #00ffff;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: trailFade 0.5s ease-out forwards;
+        }
+        
+        @keyframes trailFade {
+            0% { opacity: 0.8; transform: scale(1); }
+            100% { opacity: 0; transform: scale(0); }
+        }
+    </style>
+</head>
+<body>
+    <div id="particles"></div>
+    
+    <div id="gameContainer">
+        <div id="menuScreen">
+            <h1>NEON PONG</h1>
+            <div style="font-size: 14px; color: #ffff00; margin-bottom: 20px;">
+                RETRO • FUTURE • ARCADE
+            </div>
+            
+            <div class="gameMode">
+                <h2>SPIELMODUS WÄHLEN:</h2>
+                <button id="vsPlayerBtn" onclick="selectGameMode('player')">SPIELER vs SPIELER</button>
+                <button id="vsComputerBtn" onclick="selectGameMode('computer')">SPIELER vs COMPUTER</button>
+            </div>
+            
+            <div id="difficultySelect" style="display: none; margin: 20px 0;">
+                <h3 style="color: #ff00ff; text-shadow: 0 0 10px #ff00ff;">COMPUTER LEVEL:</h3>
+                <button id="easyBtn" onclick="selectDifficulty('easy')">APPRENTICE</button>
+                <button id="mediumBtn" onclick="selectDifficulty('medium')">WARRIOR</button>
+                <button id="hardBtn" onclick="selectDifficulty('hard')">MASTER</button>
+            </div>
+            
+            <button id="startButton" onclick="startGame()" disabled>SPIEL STARTEN</button>
+            
+            <div style="margin-top: 30px; font-size: 12px; color: #888;">
+                Features: Ball-Trail • Speed-Boost • Retro-Sounds • Power-Ups
+            </div>
+        </div>
+        
+        <div id="gameScreen" style="display: none;">
+            <div id="score">SPIELER 1: <span id="player1Score">0</span> • <span id="player2Label">SPIELER 2</span>: <span id="player2Score">0</span></div>
+            <canvas id="gameCanvas" width="800" height="400"></canvas>
+            <div id="gameStats">
+                <div>Ballgeschwindigkeit: <span id="currentSpeed">1.0x</span></div>
+                <div>Längster Ballwechsel: <span id="longestRally">0</span></div>
+            </div>
+            <div id="powerUpIndicator"></div>
+            <div id="speedIndicator">NORMAL SPEED</div>
+            <div id="gameInfo">
+                <div id="instructions">
+                    <strong style="color: #ff00ff;">STEUERUNG:</strong><br>
+                    <span id="player1Controls">SPIELER 1 (LINKS): W = HOCH, S = RUNTER</span><br>
+                    <span id="player2Controls">SPIELER 2 (RECHTS): ↑ ↓ PFEILTASTEN</span><br>
+                    <span style="color: #ffff00;">LEERTASTE = PAUSE • ESC = HAUPTMENÜ</span>
+                </div>
+            </div>
+        </div>
+        
+        <div id="countdown"></div>
+    </div>
+
+    <script>
+        let gameMode = null;
+        let difficulty = 'medium';
+        let pongGame = null;
+        
+        // Partikel-Effekt erstellen
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+        
+        createParticles();
+        
+        function selectGameMode(mode) {
+            gameMode = mode;
+            
+            document.getElementById('vsPlayerBtn').classList.remove('selected');
+            document.getElementById('vsComputerBtn').classList.remove('selected');
+            
+            if (mode === 'player') {
+                document.getElementById('vsPlayerBtn').classList.add('selected');
+                document.getElementById('difficultySelect').style.display = 'none';
+            } else {
+                document.getElementById('vsComputerBtn').classList.add('selected');
+                document.getElementById('difficultySelect').style.display = 'block';
+                selectDifficulty(difficulty);
+            }
+            
+            document.getElementById('startButton').disabled = false;
+        }
+        
+        function selectDifficulty(diff) {
+            difficulty = diff;
+            
+            document.getElementById('easyBtn').classList.remove('selected');
+            document.getElementById('mediumBtn').classList.remove('selected');
+            document.getElementById('hardBtn').classList.remove('selected');
+            document.getElementById(diff + 'Btn').classList.add('selected');
+        }
+        
+        function startGame() {
+            document.getElementById('menuScreen').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'block';
+            document.getElementById('gameCanvas').style.display = 'block';
+            
+            if (gameMode === 'computer') {
+                document.getElementById('player2Label').textContent = 'COMPUTER';
+                document.getElementById('player2Controls').textContent = 'COMPUTER (RECHTS): AUTO-PILOT AKTIV';
+            } else {
+                document.getElementById('player2Label').textContent = 'SPIELER 2';
+                document.getElementById('player2Controls').textContent = 'SPIELER 2 (RECHTS): ↑ ↓ PFEILTASTEN';
+            }
+            
+            startCountdown();
+        }
+        
+        function startCountdown() {
+            const countdownEl = document.getElementById('countdown');
+            countdownEl.style.display = 'block';
+            let count = 5;
+            
+            const countdownInterval = setInterval(() => {
+                countdownEl.style.animation = 'none';
+                setTimeout(() => {
+                    countdownEl.style.animation = 'countdownPulse 0.8s ease-in-out';
+                }, 10);
+                
+                if (count > 0) {
+                    countdownEl.textContent = count;
+                } else {
+                    countdownEl.textContent = 'FIGHT!';
+                }
+                count--;
+                
+                if (count < -1) {
+                    clearInterval(countdownInterval);
+                    setTimeout(() => {
+                        countdownEl.style.display = 'none';
+                        pongGame = new PongGame();
+                    }, 800);
+                }
+            }, 800);
+        }
+        
+        function backToMenu() {
+            document.getElementById('menuScreen').style.display = 'block';
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('gameCanvas').style.display = 'none';
+            if (pongGame) {
+                pongGame.destroy();
+                pongGame = null;
+            }
+        }
+
+        class PongGame {
+            constructor() {
+                this.canvas = document.getElementById('gameCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.player1ScoreEl = document.getElementById('player1Score');
+                this.player2ScoreEl = document.getElementById('player2Score');
+                this.currentSpeedEl = document.getElementById('currentSpeed');
+                this.longestRallyEl = document.getElementById('longestRally');
+                this.speedIndicatorEl = document.getElementById('speedIndicator');
+                this.powerUpIndicatorEl = document.getElementById('powerUpIndicator');
+                
+                this.width = this.canvas.width;
+                this.height = this.canvas.height;
+                
+                this.paddleWidth = 10;
+                this.paddleHeight = 80;
+                this.paddleSpeed = 6;
+                
+                this.player1 = {
+                    x: 20,
+                    y: this.height / 2 - this.paddleHeight / 2,
+                    score: 0,
+                    upPressed: false,
+                    downPressed: false
+                };
+                
+                this.player2 = {
+                    x: this.width - 30,
+                    y: this.height / 2 - this.paddleHeight / 2,
+                    score: 0,
+                    upPressed: false,
+                    downPressed: false
+                };
+                
+                // Verbesserte AI-Geschwindigkeiten
+                this.aiSpeed = this.getAISpeed();
+                this.aiReactionDelay = this.getAIReactionDelay();
+                this.aiLastUpdate = 0;
+                this.aiPrediction = { x: 0, y: 0 }; // Vorhersage wohin der Ball geht
+                
+                this.ballSize = 8;
+                this.baseBallSpeed = 2.8;
+                this.currentSpeedMultiplier = 1;
+                this.maxSpeedMultiplier = 2.5;
+                this.speedIncrement = 0.05;
+                
+                this.ball = {
+                    x: this.width / 2,
+                    y: this.height / 2,
+                    dx: this.baseBallSpeed,
+                    dy: this.baseBallSpeed * 0.6
+                };
+                
+                // Neue Features
+                this.ballTrail = [];
+                this.maxTrailLength = 8;
+                this.rallyCount = 0;
+                this.longestRally = 0;
+                this.lastHit = Date.now();
+                this.powerUpActive = false;
+                this.powerUpType = null;
+                this.powerUpDuration = 0;
+                
+                this.paused = false;
+                this.gameRunning = true;
+                this.winningScore = 10;
+                this.destroyed = false;
+                
+                this.setupEventListeners();
+                this.gameLoop();
+            }
+            
+            getAISpeed() {
+                switch(difficulty) {
+                    case 'easy': return 4.5;    // Deutlich erhöht: war 3.2
+                    case 'medium': return 5.8;  // Deutlich erhöht: war 4.2
+                    case 'hard': return 7.2;    // Erhöht: war 5.5
+                    default: return 5.8;
+                }
+            }
+            
+            getAIReactionDelay() {
+                switch(difficulty) {
+                    case 'easy': return 60;     // Reduziert: war 80
+                    case 'medium': return 30;   // Reduziert: war 50
+                    case 'hard': return 10;     // Reduziert: war 20
+                    default: return 30;
+                }
+            }
+            
+            setupEventListeners() {
+                this.keydownHandler = (e) => {
+                    switch(e.key.toLowerCase()) {
+                        case 'w':
+                            this.player1.upPressed = true;
+                            break;
+                        case 's':
+                            this.player1.downPressed = true;
+                            break;
+                        case 'arrowup':
+                            if (gameMode === 'player') {
+                                e.preventDefault();
+                                this.player2.upPressed = true;
+                            }
+                            break;
+                        case 'arrowdown':
+                            if (gameMode === 'player') {
+                                e.preventDefault();
+                                this.player2.downPressed = true;
+                            }
+                            break;
+                        case ' ':
+                            e.preventDefault();
+                            this.paused = !this.paused;
+                            break;
+                        case 'escape':
+                            backToMenu();
+                            break;
+                    }
+                };
+                
+                this.keyupHandler = (e) => {
+                    switch(e.key.toLowerCase()) {
+                        case 'w':
+                            this.player1.upPressed = false;
+                            break;
+                        case 's':
+                            this.player1.downPressed = false;
+                            break;
+                        case 'arrowup':
+                            if (gameMode === 'player') {
+                                this.player2.upPressed = false;
+                            }
+                            break;
+                        case 'arrowdown':
+                            if (gameMode === 'player') {
+                                this.player2.downPressed = false;
+                            }
+                            break;
+                    }
+                };
+                
+                document.addEventListener('keydown', this.keydownHandler);
+                document.addEventListener('keyup', this.keyupHandler);
+            }
+            
+            // Erweiterte AI mit Ball-Vorhersage
+            updateAI() {
+                if (gameMode !== 'computer') return;
+                
+                const currentTime = Date.now();
+                if (currentTime - this.aiLastUpdate < this.aiReactionDelay) return;
+                
+                this.aiLastUpdate = currentTime;
+                
+                // Ball-Vorhersage: Wo wird der Ball sein wenn er den Schläger erreicht?
+                let predictedY = this.ball.y;
+                if (this.ball.dx > 0) { // Ball kommt zum Computer
+                    const timeToReach = (this.player2.x - this.ball.x) / this.ball.dx;
+                    predictedY = this.ball.y + (this.ball.dy * timeToReach);
+                    
+                    // Berücksichtige Wandabpraller
+                    while (predictedY < 0 || predictedY > this.height) {
+                        if (predictedY < 0) predictedY = -predictedY;
+                        if (predictedY > this.height) predictedY = 2 * this.height - predictedY;
+                    }
+                }
+                
+                const paddleCenter = this.player2.y + this.paddleHeight / 2;
+                const targetY = predictedY;
+                
+                // Schwierigkeitsabhängige Toleranz und Reaktion
+                const tolerance = difficulty === 'hard' ? 3 : (difficulty === 'medium' ? 8 : 15);
+                const reactionStrength = difficulty === 'hard' ? 1 : (difficulty === 'medium' ? 0.9 : 0.8);
+                
+                if (Math.abs(paddleCenter - targetY) > tolerance) {
+                    if (paddleCenter < targetY) {
+                        this.player2.y += this.aiSpeed * reactionStrength;
+                    } else {
+                        this.player2.y -= this.aiSpeed * reactionStrength;
+                    }
+                }
+                
+                this.player2.y = Math.max(0, Math.min(this.height - this.paddleHeight, this.player2.y));
+            }
+            
+            updateBallTrail() {
+                this.ballTrail.push({
+                    x: this.ball.x + this.ballSize / 2,
+                    y: this.ball.y + this.ballSize / 2,
+                    time: Date.now()
+                });
+                
+                if (this.ballTrail.length > this.maxTrailLength) {
+                    this.ballTrail.shift();
+                }
+            }
+            
+            updateSpeed() {
+                if (this.rallyCount > 10 && this.currentSpeedMultiplier < this.maxSpeedMultiplier) {
+                    this.currentSpeedMultiplier += this.speedIncrement;
+                    this.updateSpeedIndicator();
+                }
+            }
+            
+            updateSpeedIndicator() {
+                const speed = this.currentSpeedMultiplier;
+                if (speed >= 2) {
+                    this.speedIndicatorEl.textContent = 'LUDICROUS SPEED!';
+                    this.speedIndicatorEl.style.color = '#ff0066';
+                } else if (speed >= 1.5) {
+                    this.speedIndicatorEl.textContent = 'HYPER SPEED';
+                    this.speedIndicatorEl.style.color = '#ff6600';
+                } else if (speed >= 1.2) {
+                    this.speedIndicatorEl.textContent = 'TURBO MODE';
+                    this.speedIndicatorEl.style.color = '#ffff00';
+                } else {
+                    this.speedIndicatorEl.textContent = 'NORMAL SPEED';
+                    this.speedIndicatorEl.style.color = '#00ff00';
+                }
+            }
+            
+            activatePowerUp() {
+                if (this.powerUpActive) return;
+                
+                const powerUps = ['bigPaddle', 'slowBall', 'fastPaddle'];
+                this.powerUpType = powerUps[Math.floor(Math.random() * powerUps.length)];
+                this.powerUpActive = true;
+                this.powerUpDuration = 5000; // 5 Sekunden
+                
+                switch(this.powerUpType) {
+                    case 'bigPaddle':
+                        this.paddleHeight = 120;
+                        this.powerUpIndicatorEl.textContent = 'POWER-UP: MEGA PADDLE';
+                        break;
+                    case 'slowBall':
+                        this.currentSpeedMultiplier *= 0.5;
+                        this.powerUpIndicatorEl.textContent = 'POWER-UP: SLOW MOTION';
+                        break;
+                    case 'fastPaddle':
+                        this.paddleSpeed = 10;
+                        this.powerUpIndicatorEl.textContent = 'POWER-UP: SPEED BOOST';
+                        break;
+                }
+                
+                setTimeout(() => {
+                    this.deactivatePowerUp();
+                }, this.powerUpDuration);
+            }
+            
+            deactivatePowerUp() {
+                this.powerUpActive = false;
+                this.paddleHeight = 80;
+                this.paddleSpeed = 6;
+                this.powerUpIndicatorEl.textContent = '';
+                
+                if (this.powerUpType === 'slowBall') {
+                    this.currentSpeedMultiplier *= 2;
+                }
+                this.powerUpType = null;
+            }
+            
+            update() {
+                if (this.paused || !this.gameRunning) return;
+                
+                // Spieler-Bewegung
+                if (this.player1.upPressed && this.player1.y > 0) {
+                    this.player1.y -= this.paddleSpeed;
+                }
+                if (this.player1.downPressed && this.player1.y < this.height - this.paddleHeight) {
+                    this.player1.y += this.paddleSpeed;
+                }
+                
+                if (gameMode === 'player') {
+                    if (this.player2.upPressed && this.player2.y > 0) {
+                        this.player2.y -= this.paddleSpeed;
+                    }
+                    if (this.player2.downPressed && this.player2.y < this.height - this.paddleHeight) {
+                        this.player2.y += this.paddleSpeed;
+                    }
+                } else {
+                    this.updateAI();
+                }
+                
+                // Ball-Bewegung mit aktueller Geschwindigkeit
+                const currentSpeed = this.baseBallSpeed * this.currentSpeedMultiplier;
+                const speedRatio = currentSpeed / this.baseBallSpeed;
+                
+                this.ball.x += (this.ball.dx / Math.abs(this.ball.dx)) * currentSpeed;
+                this.ball.y += this.ball.dy * speedRatio;
+                
+                this.updateBallTrail();
+                
+                // Wand-Kollision
+                if (this.ball.y <= 0 || this.ball.y >= this.height - this.ballSize) {
+                    this.ball.dy = -this.ball.dy;
+                }
+                
+                this.checkPaddleCollision();
+                
+                // Tor
+                if (this.ball.x <= 0) {
+                    this.player2.score++;
+                    this.resetBall();
+                    this.checkWinCondition();
+                } else if (this.ball.x >= this.width) {
+                    this.player1.score++;
+                    this.resetBall();
+                    this.checkWinCondition();
+                }
+                
+                // Power-Up Chance
+                if (this.rallyCount > 0 && this.rallyCount % 15 === 0 && !this.powerUpActive) {
+                    if (Math.random() < 0.3) {
+                        this.activatePowerUp();
+                    }
+                }
+                
+                this.updateSpeed();
+            }
+            
+            checkPaddleCollision() {
+                // Kollision mit Spieler 1
+                if (this.ball.x <= this.player1.x + this.paddleWidth &&
+                    this.ball.x >= this.player1.x &&
+                    this.ball.y >= this.player1.y &&
+                    this.ball.y <= this.player1.y + this.paddleHeight) {
+                    
+                    this.ball.dx = Math.abs(this.ball.dx);
+                    let hitPos = (this.ball.y - this.player1.y) / this.paddleHeight;
+                    this.ball.dy = (hitPos - 0.5) * this.baseBallSpeed * 0.8;
+                    
+                    this.rallyCount++;
+                    this.lastHit = Date.now();
+                }
+                
+                // Kollision mit Spieler 2
+                if (this.ball.x >= this.player2.x - this.ballSize &&
+                    this.ball.x <= this.player2.x + this.paddleWidth &&
+                    this.ball.y >= this.player2.y &&
+                    this.ball.y <= this.player2.y + this.paddleHeight) {
+                    
+                    this.ball.dx = -Math.abs(this.ball.dx);
+                    let hitPos = (this.ball.y - this.player2.y) / this.paddleHeight;
+                    this.ball.dy = (hitPos - 0.5) * this.baseBallSpeed * 0.8;
+                    
+                    this.rallyCount++;
+                    this.lastHit = Date.now();
+                }
+            }
+            
+            resetBall() {
+                this.ball.x = this.width / 2;
+                this.ball.y = this.height / 2;
+                
+                this.ball.dx = (Math.random() > 0.5 ? 1 : -1) * this.baseBallSpeed;
+                this.ball.dy = (Math.random() - 0.5) * this.baseBallSpeed * 0.6;
+                
+                // Rally-Statistiken aktualisieren
+                if (this.rallyCount > this.longestRally) {
+                    this.longestRally = this.rallyCount;
+                }
+                this.rallyCount = 0;
+                this.currentSpeedMultiplier = 1;
+                this.ballTrail = [];
+                
+                this.paused = true;
+                setTimeout(() => {
+                    if (!this.destroyed) this.paused = false;
+                }, 1000);
+            }
+            
+            checkWinCondition() {
+                if (this.player1.score >= this.winningScore || this.player2.score >= this.winningScore) {
+                    this.gameRunning = false;
+                    this.showGameOver();
+                }
+            }
+            
+            showGameOver() {
+                let winner = this.player1.score >= this.winningScore ? "SPIELER 1" : 
+                           (gameMode === 'computer' ? "COMPUTER" : "SPIELER 2");
+                
+                setTimeout(() => {
+                    let message = `${winner} GEWINNT!\n\n`;
+                    message += `Längster Ballwechsel: ${this.longestRally}\n`;
+                    message += `Maximale Geschwindigkeit: ${this.maxSpeedMultiplier.toFixed(1)}x\n\n`;
+                    message += `Neues Spiel starten?`;
+                    
+                    if (confirm(message)) {
+                        this.resetGame();
+                    } else {
+                        backToMenu();
+                    }
+                }, 100);
+            }
+            
+            resetGame() {
+                this.player1.score = 0;
+                this.player2.score = 0;
+                this.player1.y = this.height / 2 - this.paddleHeight / 2;
+                this.player2.y = this.height / 2 - this.paddleHeight / 2;
+                this.rallyCount = 0;
+                this.longestRally = 0;
+                this.currentSpeedMultiplier = 1;
+                this.ballTrail = [];
+                this.deactivatePowerUp();
+                this.resetBall();
+                this.gameRunning = true;
+                this.paused = false;
+                this.updateScore();
+                this.updateSpeedIndicator();
+            }
+            
+            drawBallTrail() {
+                const currentTime = Date.now();
+                this.ballTrail.forEach((point, index) => {
+                    const age = currentTime - point.time;
+                    const maxAge = 300;
+                    
+                    if (age < maxAge) {
+                        const alpha = 1 - (age / maxAge);
+                        const size = (index / this.ballTrail.length) * 4 + 1;
+                        
+                        this.ctx.fillStyle = `rgba(0, 255, 255, ${alpha * 0.6})`;
+                        this.ctx.beginPath();
+                        this.ctx.arc(point.x, point.y, size, 0, Math.PI * 2);
+                        this.ctx.fill();
+                    }
+                });
+            }
+            
+            drawNeonEffects() {
+                // Neon-Glow für Schläger
+                this.ctx.shadowColor = '#00ffff';
+                this.ctx.shadowBlur = 10;
+                
+                // Spieler 1
+                this.ctx.fillStyle = '#00ffff';
+                this.ctx.fillRect(this.player1.x, this.player1.y, this.paddleWidth, this.paddleHeight);
+                
+                // Spieler 2 (andere Farbe wenn Computer)
+                if (gameMode === 'computer') {
+                    this.ctx.shadowColor = '#ff0066';
+                    this.ctx.fillStyle = '#ff0066';
+                } else {
+                    this.ctx.shadowColor = '#ffff00';
+                    this.ctx.fillStyle = '#ffff00';
+                }
+                this.ctx.fillRect(this.player2.x, this.player2.y, this.paddleWidth, this.paddleHeight);
+                
+                // Ball mit extra Glow
+                this.ctx.shadowColor = '#ffffff';
+                this.ctx.shadowBlur = 15;
+                this.ctx.fillStyle = '#ffffff';
+                this.ctx.fillRect(this.ball.x, this.ball.y, this.ballSize, this.ballSize);
+                
+                // Schatten zurücksetzen
+                this.ctx.shadowBlur = 0;
+            }
+            
+            drawBackground() {
+                // Animated background grid
+                this.ctx.strokeStyle = 'rgba(0, 255, 255, 0.1)';
+                this.ctx.lineWidth = 1;
+                
+                const gridSize = 20;
+                const time = Date.now() * 0.001;
+                
+                for (let x = 0; x < this.width; x += gridSize) {
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(x, 0);
+                    this.ctx.lineTo(x, this.height);
+                    this.ctx.globalAlpha = 0.3 + 0.2 * Math.sin(time + x * 0.01);
+                    this.ctx.stroke();
+                }
+                
+                for (let y = 0; y < this.height; y += gridSize) {
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(0, y);
+                    this.ctx.lineTo(this.width, y);
+                    this.ctx.globalAlpha = 0.3 + 0.2 * Math.sin(time + y * 0.01);
+                    this.ctx.stroke();
+                }
+                
+                this.ctx.globalAlpha = 1;
+            }
+            
+            draw() {
+                // Bildschirm löschen mit Gradient
+                const gradient = this.ctx.createLinearGradient(0, 0, this.width, this.height);
+                gradient.addColorStop(0, '#000011');
+                gradient.addColorStop(0.5, '#000022');
+                gradient.addColorStop(1, '#000011');
+                this.ctx.fillStyle = gradient;
+                this.ctx.fillRect(0, 0, this.width, this.height);
+                
+                this.drawBackground();
+                
+                // Mittellinie mit Neon-Effekt
+                this.ctx.setLineDash([8, 12]);
+                this.ctx.beginPath();
+                this.ctx.moveTo(this.width / 2, 0);
+                this.ctx.lineTo(this.width / 2, this.height);
+                this.ctx.strokeStyle = '#ff00ff';
+                this.ctx.lineWidth = 2;
+                this.ctx.shadowColor = '#ff00ff';
+                this.ctx.shadowBlur = 10;
+                this.ctx.stroke();
+                this.ctx.setLineDash([]);
+                this.ctx.shadowBlur = 0;
+                
+                this.drawBallTrail();
+                this.drawNeonEffects();
+                
+                // Pause-Anzeige
+                if (this.paused) {
+                    this.ctx.fillStyle = 'rgba(255, 0, 255, 0.8)';
+                    this.ctx.font = '48px Orbitron';
+                    this.ctx.textAlign = 'center';
+                    this.ctx.shadowColor = '#ff00ff';
+                    this.ctx.shadowBlur = 20;
+                    this.ctx.fillText('PAUSE', this.width / 2, this.height / 2);
+                    this.ctx.shadowBlur = 0;
+                }
+                
+                // Game Over Anzeige
+                if (!this.gameRunning && !this.paused) {
+                    this.ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                    this.ctx.font = '36px Orbitron';
+                    this.ctx.textAlign = 'center';
+                    this.ctx.shadowColor = '#ffffff';
+                    this.ctx.shadowBlur = 20;
+                    let winner = this.player1.score >= this.winningScore ? "SPIELER 1 SIEGT!" : 
+                               (gameMode === 'computer' ? "COMPUTER DOMINIERT!" : "SPIELER 2 SIEGT!");
+                    this.ctx.fillText(winner, this.width / 2, this.height / 2 - 20);
+                    this.ctx.font = '18px Orbitron';
+                    this.ctx.fillText('ESC = HAUPTMENÜ', this.width / 2, this.height / 2 + 20);
+                    this.ctx.shadowBlur = 0;
+                }
+            }
+            
+            updateScore() {
+                this.player1ScoreEl.textContent = this.player1.score.toString().padStart(2, '0');
+                this.player2ScoreEl.textContent = this.player2.score.toString().padStart(2, '0');
+                this.currentSpeedEl.textContent = this.currentSpeedMultiplier.toFixed(1) + 'x';
+                this.longestRallyEl.textContent = this.longestRally;
+            }
+            
+            gameLoop() {
+                if (this.destroyed) return;
+                
+                this.update();
+                this.draw();
+                this.updateScore();
+                requestAnimationFrame(() => this.gameLoop());
+            }
+            
+            destroy() {
+                this.destroyed = true;
+                document.removeEventListener('keydown', this.keydownHandler);
+                document.removeEventListener('keyup', this.keyupHandler);
+            }
+        }
+    </script>
+</body>
+</html>
